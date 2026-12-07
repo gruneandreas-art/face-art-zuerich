@@ -1253,7 +1253,7 @@ const I18n = (() => {
     return base + '/' + slug;
   };
   const resolve = (obj, dotKey) =>
-    dotKey.split('.').reduce((o, k) => o?.[k], obj);
+    dotKey.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
   const applyAll = (lang, t) => {
     document.documentElement.lang = lang;
     document.querySelectorAll('[data-i18n]').forEach(el => {
