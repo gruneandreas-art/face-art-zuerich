@@ -4,13 +4,16 @@
   <meta charset="UTF-8" />
   <!-- Fehlerreporter: steht bewusst inline im <head> und damit vor i18n.js und main.js,
        sonst wuerden Fehler aus i18n.js nicht erfasst. Meldet nur technische Angaben,
-       nie Formular- oder Personendaten. Max. eine Meldung pro Browser-Session, damit
-       das Formspree-Kontingent (50/Monat) nicht das Kontaktformular blockiert. -->
+       nie Formular- oder Personendaten. Der Versand ist ausgeschaltet, solange
+       ERR_FORM leer ist (siehe unten); danach max. eine Meldung pro Browser-Session. -->
   <script>
   (function () {
-    /* TODO: eigene Formspree-Form-ID fuer Fehlerberichte anlegen, damit sich Fehler
-       und Kundenanfragen das Kontingent von 50 Einreichungen/Monat nicht teilen. */
-    var ENDPOINT = 'https://formspree.io/f/myklqzbr';
+    /* Eigene Formspree-Form-ID NUR fuer Fehlerberichte (nicht myklqzbr, das ist
+       das Kontaktformular mit 50 Einreichungen/Monat). Leer = Versand aus,
+       Fehler werden nur in die Browser-Konsole geschrieben. Sobald eine eigene
+       Form existiert, ihre ID hier eintragen, z. B. var ERR_FORM = 'xxxxxxxx'; */
+    var ERR_FORM = '';
+    var ENDPOINT = ERR_FORM ? 'https://formspree.io/f/' + ERR_FORM : '';
     var KEY = 'fa_js_error_sent';
     var sent = false;
     var lastMsg = '';
@@ -32,6 +35,10 @@
         if (msg === lastMsg) return;   /* identische Meldung nicht erneut senden */
         if (alreadySent()) return;     /* max. eine Meldung pro Browser-Session */
         lastMsg = msg;
+        if (!ENDPOINT) {               /* Versand ausgeschaltet: nur Konsole */
+          try { console.warn('[Fehlerbericht, nicht gesendet]', msg, String(file || ''), (line || 0) + ':' + (col || 0)); } catch (e) {}
+          return;
+        }
         markSent();
         fetch(ENDPOINT, {
           method: 'POST',
